@@ -35,3 +35,22 @@ class CardIn(BaseModel):
 
 class AcceptIn(BaseModel):
     note: Note
+
+
+class TickReadingIn(BaseModel):
+    load_value: int = Field(ge=0, le=120)
+    slide_value: int = Field(ge=0, le=100)
+
+
+class TickCorrectionIn(TickReadingIn):
+    tick: int = Field(ge=0, le=79)
+
+
+class CorrectionsIn(BaseModel):
+    samples: list[TickCorrectionIn] = Field(min_length=1, max_length=80)
+
+    @model_validator(mode="after")
+    def distinct_ticks(self):
+        if len({row.tick for row in self.samples}) != len(self.samples):
+            raise ValueError("Tick offsets must be unique within the correction batch")
+        return self
